@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>记账助手</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 注册/登录页面 -->
+        <div id="auth-page" class="page active">
+            <div class="auth-container">
+                <h1>记账助手</h1>
+                <div class="auth-tabs">
+                    <button id="login-tab" class="tab active">登录</button>
+                    <button id="register-tab" class="tab">注册</button>
+                </div>
+                
+                <!-- 登录表单 -->
+                <form id="login-form" class="auth-form">
+                    <div class="form-group">
+                        <label for="login-username">用户名</label>
+                        <input type="text" id="login-username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">密码</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">登录</button>
+                    <p id="login-error" class="error-message"></p>
+                </form>
+                
+                <!-- 注册表单 -->
+                <form id="register-form" class="auth-form hidden">
+                    <div class="form-group">
+                        <label for="register-username">用户名</label>
+                        <input type="text" id="register-username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">密码</label>
+                        <input type="password" id="register-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-confirm-password">确认密码</label>
+                        <input type="password" id="register-confirm-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">注册</button>
+                    <p id="register-error" class="error-message"></p>
+                    <p id="register-success" class="success-message"></p>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 主页面 -->
+        <div id="main-page" class="page">
+            <header>
+                <h1>记账助手</h1>
+                <button id="logout-btn">退出登录</button>
+            </header>
+            
+            <nav>
+                <button class="nav-item active" data-page="home">首页</button>
+                <button class="nav-item" data-page="record">记账</button>
+                <button class="nav-item" data-page="monthly">月度账单</button>
+                <button class="nav-item" data-page="budget">预算规划</button>
+            </nav>
+            
+            <main>
+                <!-- 首页 -->
+                <div id="home-section" class="section active">
+                    <h2>欢迎使用记账助手</h2>
+                    <div class="dashboard">
+                        <div class="dashboard-item">
+                            <h3>本月总支出</h3>
+                            <p id="monthly-total">¥0.00</p>
+                        </div>
+                        <div class="dashboard-item">
+                            <h3>本月预算</h3>
+                            <p id="monthly-budget">¥0.00</p>
+                        </div>
+                        <div class="dashboard-item">
+                            <h3>剩余预算</h3>
+                            <p id="remaining-budget">¥0.00</p>
+                        </div>
+                    </div>
+                    
+                    <div class="recent-records">
+                        <h3>最近记录</h3>
+                        <div id="recent-records-list"></div>
+                    </div>
+                </div>
+                
+                <!-- 记账页面 -->
+                <div id="record-section" class="section">
+                    <h2>记一笔</h2>
+                    <form id="record-form">
+                        <div class="form-group">
+                            <label for="record-date">日期</label>
+                            <input type="date" id="record-date" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="record-amount">金额</label>
+                            <input type="number" id="record-amount" step="0.01" min="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="record-category">消费分类</label>
+                            <select id="record-category" required>
+                                <option value="">请选择分类</option>
+                                <option value="生活消费">生活消费</option>
+                                <option value="学习消费">学习消费</option>
+                                <option value="娱乐消费">娱乐消费</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="record-description">备注</label>
+                            <input type="text" id="record-description">
+                        </div>
+                        <button type="submit" class="btn btn-primary">保存记录</button>
+                    </form>
+                    
+                    <h2>历史记录</h2>
+                    <div id="records-list"></div>
+                </div>
+                
+                <!-- 月度账单页面 -->
+                <div id="monthly-section" class="section">
+                    <h2>月度账单</h2>
+                    <div class="monthly-summary">
+                        <div class="summary-item">
+                            <h3>本月总支出</h3>
+                            <p id="monthly-summary-total">¥0.00</p>
+                        </div>
+                    </div>
+                    
+                    <div class="category-breakdown">
+                        <h3>消费分类占比</h3>
+                        <div class="chart-container">
+                            <canvas id="category-chart"></canvas>
+                        </div>
+                        <div id="category-details"></div>
+                    </div>
+                    
+                    <div class="monthly-records">
+                        <h3>本月记录明细</h3>
+                        <div id="monthly-records-list"></div>
+                    </div>
+                </div>
+                
+                <!-- 预算规划页面 -->
+                <div id="budget-section" class="section">
+                    <h2>预算规划</h2>
+                    <form id="budget-form">
+                        <div class="form-group">
+                            <label for="total-budget">本月总预算</label>
+                            <input type="number" id="total-budget" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="life-budget">生活消费预算</label>
+                            <input type="number" id="life-budget" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="study-budget">学习消费预算</label>
+                            <input type="number" id="study-budget" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="entertainment-budget">娱乐消费预算</label>
+                            <input type="number" id="entertainment-budget" step="0.01" min="0" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">保存预算</button>
+                    </form>
+                    
+                    <div class="budget-status">
+                        <h3>预算使用情况</h3>
+                        <div id="budget-status-list"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+        
+        <!-- 修改账单弹窗 -->
+        <div id="edit-modal" class="modal hidden">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>修改账单</h2>
+                <form id="edit-form">
+                    <input type="hidden" id="edit-id">
+                    <div class="form-group">
+                        <label for="edit-date">日期</label>
+                        <input type="date" id="edit-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-amount">金额</label>
+                        <input type="number" id="edit-amount" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-category">消费分类</label>
+                        <select id="edit-category" required>
+                            <option value="">请选择分类</option>
+                            <option value="生活消费">生活消费</option>
+                            <option value="学习消费">学习消费</option>
+                            <option value="娱乐消费">娱乐消费</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-description">备注</label>
+                        <input type="text" id="edit-description">
+                    </div>
+                    <button type="submit" class="btn btn-primary">保存修改</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
