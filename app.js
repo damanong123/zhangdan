@@ -116,10 +116,18 @@ function setupEventListeners() {
     });
 }
 
-// 设置今天的日期（只读）
+// 设置当前日期时间（只读）
 function setTodayDate() {
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('record-date').value = today;
+    const now = new Date();
+    // 格式化为 YYYY-MM-DDTHH:mm 格式，用于 datetime-local 输入
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    
+    const datetimeLocal = `${year}-${month}-${day}T${hours}:${minutes}`;
+    document.getElementById('record-date').value = datetimeLocal;
 }
 
 // 处理登录
@@ -206,39 +214,39 @@ function createInitialUserData(userId) {
     const year = today.getFullYear();
     const month = today.getMonth();
     
-    // 示例记录
+    // 示例记录（包含日期时间）
     const sampleRecords = [
         {
             id: Date.now() + 1,
-            date: `${year}-${String(month + 1).padStart(2, '0')}-${String(today.getDate() - 1).padStart(2, '0')}`,
+            date: `${year}-${String(month + 1).padStart(2, '0')}-${String(today.getDate() - 1).padStart(2, '0')}T12:30`,
             amount: 35.5,
             category: '生活消费',
             description: '午餐'
         },
         {
             id: Date.now() + 2,
-            date: `${year}-${String(month + 1).padStart(2, '0')}-${String(today.getDate() - 2).padStart(2, '0')}`,
+            date: `${year}-${String(month + 1).padStart(2, '0')}-${String(today.getDate() - 2).padStart(2, '0')}T19:00`,
             amount: 89.9,
             category: '娱乐消费',
             description: '电影票'
         },
         {
             id: Date.now() + 3,
-            date: `${year}-${String(month + 1).padStart(2, '0')}-${String(today.getDate() - 3).padStart(2, '0')}`,
+            date: `${year}-${String(month + 1).padStart(2, '0')}-${String(today.getDate() - 3).padStart(2, '0')}T14:20`,
             amount: 120,
             category: '学习消费',
             description: '购买书籍'
         },
         {
             id: Date.now() + 4,
-            date: `${year}-${String(month + 1).padStart(2, '0')}-${String(today.getDate() - 4).padStart(2, '0')}`,
+            date: `${year}-${String(month + 1).padStart(2, '0')}-${String(today.getDate() - 4).padStart(2, '0')}T18:45`,
             amount: 45.2,
             category: '生活消费',
             description: '晚餐'
         },
         {
             id: Date.now() + 5,
-            date: `${year}-${String(month + 1).padStart(2, '0')}-${String(today.getDate() - 5).padStart(2, '0')}`,
+            date: `${year}-${String(month + 1).padStart(2, '0')}-${String(today.getDate() - 5).padStart(2, '0')}T20:15`,
             amount: 68,
             category: '娱乐消费',
             description: '游戏充值'
@@ -396,15 +404,30 @@ function updateRecentRecords() {
     });
 }
 
+// 格式化日期时间为友好显示格式
+function formatDateTime(datetimeStr) {
+    // 处理两种格式：YYYY-MM-DD 或 YYYY-MM-DDTHH:mm
+    if (datetimeStr.includes('T')) {
+        // 包含时间的格式
+        const [datePart, timePart] = datetimeStr.split('T');
+        return `${datePart} ${timePart}`;
+    } else {
+        // 只有日期的格式（兼容旧数据）
+        return `${datetimeStr} 00:00`;
+    }
+}
+
 // 创建记录元素
 function createRecordElement(record, showEdit = true) {
     const div = document.createElement('div');
     div.className = 'record-item';
     
+    const formattedDate = formatDateTime(record.date);
+    
     let html = `
         <div class="record-info">
             <div class="record-category">${record.category}</div>
-            <div class="record-date">${record.date} ${record.description ? ` - ${record.description}` : ''}</div>
+            <div class="record-date">${formattedDate} ${record.description ? ` - ${record.description}` : ''}</div>
         </div>
         <div class="record-amount">-¥${record.amount.toFixed(2)}</div>
     `;
@@ -475,10 +498,21 @@ function saveRecords() {
     }
 }
 
+// 转换日期时间为 datetime-local 格式
+function convertToDateTimeLocal(datetimeStr) {
+    if (datetimeStr.includes('T')) {
+        // 已经是 datetime-local 格式
+        return datetimeStr;
+    } else {
+        // 只有日期的格式（兼容旧数据），添加默认时间 00:00
+        return `${datetimeStr}T00:00`;
+    }
+}
+
 // 打开编辑模态框
 function openEditModal(record) {
     document.getElementById('edit-id').value = record.id;
-    document.getElementById('edit-date').value = record.date;
+    document.getElementById('edit-date').value = convertToDateTimeLocal(record.date);
     document.getElementById('edit-amount').value = record.amount;
     document.getElementById('edit-category').value = record.category;
     document.getElementById('edit-description').value = record.description || '';
